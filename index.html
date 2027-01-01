@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUELV / Desk — Cosmetic Command &amp; Escalation PWA</title>
+  <title>QUELV / Desk — Retail Command &amp; Escalation PWA</title>
   <meta name="theme-color" content="#0b111e" />
   <link rel="icon" type="image/png" href="./logo.png" />
   <style>
@@ -143,10 +143,17 @@
         <div id="brandFallback" class="brand-fallback hidden">Q</div>
         <div>
           <h1>QUELV / Desk</h1>
-          <p>Cosmetic Shop Command &amp; Escalation Ledger · Offline-First</p>
+          <p>Multi-Retail Command &amp; Escalation Ledger · Offline-First</p>
         </div>
       </div>
       <div class="chips">
+        <select id="retailMode" onchange="renderAll()" style="width:auto;padding:6px 10px;font-size:12px;">
+          <option value="ALL">All Retail</option>
+          <option value="Cosmetic">Cosmetic</option>
+          <option value="Apparel / Garment">Apparel / Garment</option>
+          <option value="Jewellery">Jewellery</option>
+          <option value="Kirana">Kirana</option>
+        </select>
         <span id="roleChip" class="chip ok">Staff Mode (Locked)</span>
         <span id="slaChip" class="chip amber">SLA Breaches: 0</span>
         <button id="roleToggleBtn" onclick="toggleRoleFlow()">Unlock Owner</button>
@@ -164,15 +171,24 @@
     <!-- TAB 1: COMMAND QUEUE -->
     <main id="view-queue">
       <div class="note-banner">
-        <strong>Note:</strong> Offline PWA phone calls ko auto-popup nahi karta. Call ya WhatsApp aate hi neeche 10 second mein log karein — phir SLA timer, checklist, aur proof-based closure Desk sambhalega.
+        <strong>Workflow:</strong> Browser PWA incoming calls ko auto-popup nahi karta. Call ya WhatsApp aate hi neeche case log karein — SLA timer, checklist, aur proof-based closure Desk track karega.
       </div>
 
       <section class="card">
-        <h2>Log Call / WhatsApp Exception <span class="meta">Cosmetic Shop Intake</span></h2>
+        <h2>Log Call / WhatsApp Exception <span class="meta">Retail Intake</span></h2>
         <div class="grid-3">
           <div>
-            <label>Customer Name</label>
-            <input id="cCustomer" placeholder="e.g. Pooja Sharma" />
+            <label>Customer / Account</label>
+            <input id="cCustomer" placeholder="Customer or account name" />
+          </div>
+          <div>
+            <label>Retail Vertical</label>
+            <select id="cVertical">
+              <option value="Cosmetic">Cosmetic</option>
+              <option value="Apparel / Garment">Apparel / Garment</option>
+              <option value="Jewellery">Jewellery</option>
+              <option value="Kirana">Kirana</option>
+            </select>
           </div>
           <div>
             <label>Source</label>
@@ -185,8 +201,10 @@
           <div>
             <label>Case Type</label>
             <select id="cType">
-              <option value="Shade / Exchange">Shade / Exchange</option>
-              <option value="Expiry / Seal Damage">Expiry / Seal Damage</option>
+              <option value="Shade / Exchange">Shade / Exchange (Cosmetic)</option>
+              <option value="Expiry / Seal Damage">Expiry / Seal Damage (Cosmetic)</option>
+              <option value="Size / Fitting Swap">Size / Fitting Swap (Apparel)</option>
+              <option value="Hallmark / Repair">Hallmark / Repair (Jewellery)</option>
               <option value="COD / Late Delivery">COD / Late Delivery</option>
               <option value="Udhar Follow-up">Udhar Follow-up</option>
               <option value="Low-Stock Reorder">Low-Stock Reorder</option>
@@ -202,11 +220,11 @@
           </div>
           <div>
             <label>Bill / Batch / Ops Ref</label>
-            <input id="cRef" placeholder="e.g. BILL-COS-108 / B24" />
+            <input id="cRef" placeholder="e.g. BILL-COS-108 / SLP-2216" />
           </div>
           <div>
             <label>At-Risk Value (INR)</label>
-            <input id="cAmount" type="number" min="0" placeholder="e.g. 650" />
+            <input id="cAmount" type="number" min="0" placeholder="0" />
           </div>
           <div>
             <label>SLA Window (Hours)</label>
@@ -214,16 +232,15 @@
           </div>
           <div>
             <label>WhatsApp Number</label>
-            <input id="cPhone" placeholder="e.g. 9876543210" />
+            <input id="cPhone" placeholder="10-digit number" />
           </div>
-          <div>
-            <label>Customer Query / Problem</label>
-            <input id="cNote" placeholder="e.g. Matte Lipstick #04 wrong shade" />
-          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Customer Query / Problem</label>
+          <input id="cNote" placeholder="Shade mismatch, size swap, hallmark slip, udhar reminder..." />
         </div>
         <div class="row-actions">
           <button class="primary" onclick="createCase()">+ Open Exception Case</button>
-          <button class="indigo" onclick="loadSampleExceptions()">Load Cosmetic Demo Cases</button>
         </div>
       </section>
 
@@ -231,7 +248,7 @@
         <h2>
           Active Queue
           <span class="chips">
-            <input id="qSearch" placeholder="Search customer, ref, shade..." oninput="renderAll()" style="width:190px;padding:6px 10px;font-size:12px;" />
+            <input id="qSearch" placeholder="Search customer, ref, vertical..." oninput="renderAll()" style="width:200px;padding:6px 10px;font-size:12px;" />
             <select id="qStatus" onchange="renderAll()" style="width:140px;padding:6px 10px;font-size:12px;">
               <option value="ALL">All Statuses</option>
               <option value="Open">Open</option>
@@ -250,35 +267,34 @@
       <div class="card">
         <h2>1-Click Sync Bridge <span class="meta">From Bill / Ops</span></h2>
         <label>Paste Sync Token</label>
-        <input id="syncInput" placeholder="QLV-DESK|REF:BILL-COS-108|TYPE:Shade / Exchange|AMT:650|CUST:Pooja|SLA:3" />
+        <input id="syncInput" placeholder="QLV-DESK|REF:BILL-COS-108|VERTICAL:Cosmetic|TYPE:Shade / Exchange|AMT:650|CUST:Name|SLA:3" />
         <div class="row-actions">
           <button class="primary" onclick="applySyncToken()">Import Case</button>
-          <button onclick="fillSampleSync()">Fill Cosmetic Token</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>Cosmetic Shop Playbooks <span class="meta">1-Click Checklists</span></h2>
+        <h2>Retail Playbooks <span class="meta">1-Click Checklists</span></h2>
         <div class="grid-2">
           <div class="case-item">
-            <strong>Shade / Product Exchange</strong>
-            <div class="meta">1. Check seal &amp; bill ref · 2. Confirm replacement shade stock · 3. Schedule pickup/counter swap</div>
-            <button onclick="applyPlaybook('Shade / Exchange', 'High', 4, 'Check seal intact, verify replacement shade stock, confirm swap time')">Use Playbook</button>
+            <strong>Cosmetic · Shade / Seal Claim</strong>
+            <div class="meta">1. Verify seal &amp; batch/expiry · 2. Check replacement shade · 3. Confirm swap/refund</div>
+            <button onclick="applyPlaybook('Cosmetic', 'Shade / Exchange', 'High', 4, 'Check seal/batch, verify replacement shade stock, confirm swap time')">Use Playbook</button>
           </div>
           <div class="case-item">
-            <strong>Expiry / Seal Damage Claim</strong>
-            <div class="meta">1. Ask photo of batch &amp; expiry · 2. Match distributor lot · 3. Approve refund/replace (Owner)</div>
-            <button onclick="applyPlaybook('Expiry / Seal Damage', 'Urgent', 2, 'Collect batch/expiry photo, verify lot, escalate to Owner for refund/replace')">Use Playbook</button>
+            <strong>Apparel · Size / Fitting Exchange</strong>
+            <div class="meta">1. Verify tag &amp; bill ref · 2. Check Ops size stock · 3. Schedule pickup/swap</div>
+            <button onclick="applyPlaybook('Apparel / Garment', 'Size / Fitting Swap', 'High', 6, 'Verify tag & bill ref, check Ops size stock, confirm pickup slot')">Use Playbook</button>
           </div>
           <div class="case-item">
-            <strong>COD / Late Delivery</strong>
-            <div class="meta">1. Check rider ETA · 2. Call/WA buyer with live slot · 3. Confirm payment on delivery</div>
-            <button onclick="applyPlaybook('COD / Late Delivery', 'Urgent', 2, 'Check rider status, update customer via WhatsApp, confirm COD receipt')">Use Playbook</button>
+            <strong>Jewellery · Hallmark / Repair</strong>
+            <div class="meta">1. Match purity/weight slip · 2. Log vault/karigar handover · 3. Owner sign-off</div>
+            <button onclick="applyPlaybook('Jewellery', 'Hallmark / Repair', 'Urgent', 4, 'Match purity/weight slip, confirm hallmark/repair receipt & ETA')">Use Playbook</button>
           </div>
           <div class="case-item">
-            <strong>Fast-Moving Stock Reorder</strong>
-            <div class="meta">1. Confirm Ops low-stock alert · 2. Check distributor rate · 3. Place PO</div>
-            <button onclick="applyPlaybook('Low-Stock Reorder', 'Normal', 12, 'Verify low-stock shade/SKU, confirm distributor rate & ETA')">Use Playbook</button>
+            <strong>Kirana · Udhar &amp; Reorder</strong>
+            <div class="meta">1. Confirm Bill ledger balance · 2. Send WA reminder · 3. Approve Ops reorder</div>
+            <button onclick="applyPlaybook('Kirana', 'Udhar Follow-up', 'High', 3, 'Match Bill balance, send payment reminder, check low-stock reorder')">Use Playbook</button>
           </div>
         </div>
       </div>
@@ -291,7 +307,7 @@
         <div class="grid-2">
           <div>
             <label>Desk Lead / Staff</label>
-            <input id="hLead" value="Arslan" />
+            <input id="hLead" placeholder="Staff name" />
           </div>
           <div>
             <label>Shift Window</label>
@@ -304,7 +320,7 @@
         </div>
         <div style="margin-top:10px;">
           <label>Pending Claims / Escalation Notes</label>
-          <textarea id="hNotes" placeholder="Open shade exchanges, batch claims, pending COD..."></textarea>
+          <textarea id="hNotes" placeholder="Open exchanges, hallmark slips, udhar follow-ups, COD delays..."></textarea>
         </div>
         <div class="row-actions">
           <button class="primary" onclick="saveHandover()">Save Handover Log</button>
@@ -342,7 +358,7 @@
       <div id="dMeta" class="meta" style="margin-bottom:10px;"></div>
       <div id="dTimeline" style="display:grid;gap:6px;margin-bottom:12px;"></div>
       <label>Resolution Proof / Update Note (Required to Resolve)</label>
-      <textarea id="dNote" placeholder="e.g. Replaced Lipstick #04 with #06, bill stamped..."></textarea>
+      <textarea id="dNote" placeholder="Replacement shade/size, hallmark receipt, payment ref..."></textarea>
       <div class="row-actions">
         <button onclick="drawerAction('note')">Add Update</button>
         <button onclick="drawerAction('Waiting')">Move Waiting</button>
@@ -417,7 +433,8 @@
     }
     function createCase() {
       const customer = document.getElementById('cCustomer').value.trim();
-      if (!customer) return toast('Enter customer name');
+      if (!customer) return toast('Enter customer/account name');
+      const vertical = document.getElementById('cVertical').value;
       const source = document.getElementById('cSource').value;
       const type = document.getElementById('cType').value;
       const priority = document.getElementById('cPriority').value;
@@ -429,26 +446,24 @@
       const now = Date.now();
       const item = {
         id: 'DSK-' + Math.floor(1000 + Math.random() * 9000),
-        customer, source, type, priority, ref, amount, phone, status: 'Open',
+        customer, vertical, source, type, priority, ref, amount, phone, status: 'Open',
         createdAt: now, dueAt: now + slaHours * 3600 * 1000, resolutionProof: '',
         timeline: [{ at: new Date().toLocaleString('en-IN'), actor: source, text: note }]
       };
       state.cases.unshift(item);
-      logAudit(ownerUnlocked ? 'OWNER' : 'STAFF', 'CASE_OPEN', `${item.id} · ${source} · ${customer}`);
+      logAudit(ownerUnlocked ? 'OWNER' : 'STAFF', 'CASE_OPEN', `${item.id} · ${vertical} · ${customer}`);
       saveState();
       ['cCustomer', 'cRef', 'cAmount', 'cPhone', 'cNote'].forEach(id => document.getElementById(id).value = '');
       toast(`Opened ${item.id}`); renderAll();
     }
-    function applyPlaybook(type, priority, slaHours, note) {
+    function applyPlaybook(vertical, type, priority, slaHours, note) {
+      document.getElementById('cVertical').value = vertical;
+      document.getElementById('retailMode').value = vertical;
       document.getElementById('cType').value = type;
       document.getElementById('cPriority').value = priority;
       document.getElementById('cSlaHours').value = slaHours;
       document.getElementById('cNote').value = note;
-      switchTab('queue'); toast('Cosmetic playbook loaded');
-    }
-    function fillSampleSync() {
-      document.getElementById('syncInput').value =
-        'QLV-DESK|REF:BILL-COS-108|TYPE:Shade / Exchange|AMT:650|CUST:Pooja Sharma|SLA:3';
+      switchTab('queue'); toast(`${vertical} playbook loaded`);
     }
     function applySyncToken() {
       const raw = document.getElementById('syncInput').value.trim();
@@ -458,30 +473,19 @@
       const now = Date.now();
       const item = {
         id: 'DSK-' + Math.floor(1000 + Math.random() * 9000),
-        customer: map.CUST || 'Synced Customer', source: 'Sync Token',
-        type: map.TYPE || 'Shade / Exchange', priority: 'Urgent',
-        ref: map.REF || 'SYNC-REF', amount: Number(map.AMT || 0), phone: '', status: 'Open',
+        customer: map.CUST || 'Synced Customer',
+        vertical: map.VERTICAL || 'Cosmetic',
+        source: 'Sync Token',
+        type: map.TYPE || 'Shade / Exchange',
+        priority: 'Urgent',
+        ref: map.REF || 'SYNC-REF',
+        amount: Number(map.AMT || 0),
+        phone: '', status: 'Open',
         createdAt: now, dueAt: now + Math.max(1, Number(map.SLA || 3)) * 3600 * 1000, resolutionProof: '',
         timeline: [{ at: new Date().toLocaleString('en-IN'), actor: 'SYNC', text: raw }]
       };
       state.cases.unshift(item); logAudit('SYNC', 'CASE_SYNC', `${item.id} · ${item.ref}`);
       saveState(); document.getElementById('syncInput').value = ''; switchTab('queue'); toast(`Synced ${item.id}`);
-    }
-    function loadSampleExceptions() {
-      const samples = [
-        { customer: 'Pooja Sharma', source: 'Phone Call', type: 'Shade / Exchange', priority: 'High', ref: 'BILL-COS-108', amount: 650, slaH: 3, note: 'Matte Lipstick #04 wrong shade delivered' },
-        { customer: 'Ritu Verma', source: 'WhatsApp', type: 'Expiry / Seal Damage', priority: 'Urgent', ref: 'BILL-COS-112 / B24', amount: 1150, slaH: 2, note: 'Foundation bottle seal broken on arrival' },
-        { customer: 'Counter Stock', source: 'Walk-in', type: 'Low-Stock Reorder', priority: 'Normal', ref: 'OPS-COS-05', amount: 4200, slaH: 12, note: 'SPF 50 Gel Sunscreen running low' }
-      ];
-      const now = Date.now();
-      samples.forEach(s => state.cases.unshift({
-        id: 'DSK-' + Math.floor(1000 + Math.random() * 9000),
-        customer: s.customer, source: s.source, type: s.type, priority: s.priority, ref: s.ref,
-        amount: s.amount, phone: '', status: 'Open', createdAt: now,
-        dueAt: now + s.slaH * 3600 * 1000, resolutionProof: '',
-        timeline: [{ at: new Date().toLocaleString('en-IN'), actor: s.source, text: s.note }]
-      }));
-      logAudit('STAFF', 'DEMO_SEED', 'Loaded 3 cosmetic demo cases'); saveState(); toast('Loaded 3 cosmetic demo cases'); renderAll();
     }
     function slaStatus(c) {
       if (c.status === 'Resolved') return { breached: false, soon: false, label: 'Resolved' };
@@ -495,7 +499,7 @@
       const c = state.cases.find(x => x.id === id);
       if (!c) return;
       document.getElementById('dTitle').textContent = `${c.id} · ${c.customer}`;
-      document.getElementById('dMeta').textContent = `${c.source || 'Desk'} · ${c.type} · Ref: ${c.ref} · INR ${c.amount} · ${c.status}`;
+      document.getElementById('dMeta').textContent = `${c.vertical || 'Retail'} · ${c.source || 'Desk'} · ${c.type} · Ref: ${c.ref} · INR ${c.amount} · ${c.status}`;
       document.getElementById('dNote').value = c.resolutionProof || '';
       document.getElementById('dTimeline').innerHTML = c.timeline.map(t =>
         `<div class="audit-item"><strong>${escapeHtml(t.actor)}</strong> · ${t.at}<br/>${escapeHtml(t.text)}</div>`
@@ -535,11 +539,11 @@
     function shareCaseWhatsApp() {
       const c = state.cases.find(x => x.id === activeCaseId);
       if (!c) return;
-      const msg = encodeURIComponent(`QUELV Desk Update\nCase: ${c.id} (${c.customer})\nType: ${c.type}\nRef: ${c.ref}\nStatus: ${c.status}\nNote: ${c.resolutionProof || c.timeline[0]?.text || ''}`);
+      const msg = encodeURIComponent(`QUELV Desk Update\nCase: ${c.id} (${c.customer})\nVertical: ${c.vertical || 'Retail'}\nType: ${c.type}\nRef: ${c.ref}\nStatus: ${c.status}\nNote: ${c.resolutionProof || c.timeline[0]?.text || ''}`);
       window.open(c.phone ? `https://wa.me/91${c.phone.replace(/\D/g, '')}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
     }
     function saveHandover() {
-      const lead = document.getElementById('hLead').value.trim() || 'Staff';
+      const lead = document.getElementById('hLead').value.trim() || 'Staff Lead';
       const shift = document.getElementById('hShift').value;
       const notes = document.getElementById('hNotes').value.trim();
       const openCases = state.cases.filter(c => c.status !== 'Resolved');
@@ -571,9 +575,9 @@
       r.readAsText(file);
     }
     function exportCSV() {
-      const rows = [['ID', 'Customer', 'Source', 'Type', 'Priority', 'Status', 'Ref', 'Amount_INR', 'Proof']];
-      state.cases.forEach(c => rows.push([c.id, c.customer, c.source || '', c.type, c.priority, c.status, c.ref, c.amount, c.resolutionProof || '']));
-      downloadBlob(new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }), 'quelv-desk-cosmetic.csv');
+      const rows = [['ID', 'Customer', 'Vertical', 'Source', 'Type', 'Priority', 'Status', 'Ref', 'Amount_INR', 'Proof']];
+      state.cases.forEach(c => rows.push([c.id, c.customer, c.vertical || '', c.source || '', c.type, c.priority, c.status, c.ref, c.amount, c.resolutionProof || '']));
+      downloadBlob(new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }), 'quelv-desk-retail.csv');
       toast('CSV exported');
     }
     function downloadBlob(blob, name) {
@@ -595,17 +599,20 @@
       roleChip.className = ownerUnlocked ? 'chip amber' : 'chip ok';
       document.getElementById('roleToggleBtn').textContent = ownerUnlocked ? 'Lock Staff' : 'Unlock Owner';
 
-      const openCases = state.cases.filter(c => c.status !== 'Resolved');
+      const mode = document.getElementById('retailMode')?.value || 'ALL';
+      const scopedCases = mode === 'ALL' ? state.cases : state.cases.filter(c => (c.vertical || 'Cosmetic') === mode);
+
+      const openCases = scopedCases.filter(c => c.status !== 'Resolved');
       const breachedCount = openCases.filter(c => slaStatus(c).breached).length;
       const atRisk = openCases.reduce((s, c) => s + (Number(c.amount) || 0), 0);
-      const resolvedCount = state.cases.filter(c => c.status === 'Resolved').length;
+      const resolvedCount = scopedCases.filter(c => c.status === 'Resolved').length;
 
       const slaChip = document.getElementById('slaChip');
       slaChip.textContent = `SLA Breaches: ${breachedCount}`;
       slaChip.className = breachedCount > 0 ? 'chip bad' : 'chip amber';
 
       document.getElementById('kpiStrip').innerHTML = `
-        <div class="kpi"><div class="label">Open Cases</div><div class="val">${openCases.length}</div><div class="sub">Pending actions</div></div>
+        <div class="kpi"><div class="label">Open Cases</div><div class="val">${openCases.length}</div><div class="sub">${mode === 'ALL' ? 'All retail' : mode}</div></div>
         <div class="kpi"><div class="label">SLA Breaches</div><div class="val" style="color:${breachedCount?'var(--bad)':'var(--ok)'}">${breachedCount}</div><div class="sub">Needs escalation</div></div>
         <div class="kpi"><div class="label">Value at Risk</div><div class="val">INR ${atRisk.toLocaleString('en-IN')}</div><div class="sub">Open linked bills</div></div>
         <div class="kpi"><div class="label">Resolved w/ Proof</div><div class="val">${resolvedCount}</div><div class="sub">Closed safely</div></div>
@@ -613,7 +620,7 @@
 
       const q = (document.getElementById('qSearch')?.value || '').toLowerCase();
       const st = document.getElementById('qStatus')?.value || 'ALL';
-      const filtered = state.cases.filter(c => (st === 'ALL' || c.status === st) && (!q || [c.id, c.customer, c.type, c.ref, c.source || ''].join(' ').toLowerCase().includes(q)));
+      const filtered = scopedCases.filter(c => (st === 'ALL' || c.status === st) && (!q || [c.id, c.customer, c.vertical || '', c.type, c.ref, c.source || ''].join(' ').toLowerCase().includes(q)));
 
       document.getElementById('caseList').innerHTML = filtered.length ? filtered.map(c => {
         const sla = slaStatus(c);
@@ -621,13 +628,13 @@
         const pCls = c.priority === 'Urgent' ? 'badge urgent' : c.priority === 'High' ? 'badge high' : 'badge normal';
         return `<article class="${cls}">
           <div class="case-top">
-            <div><strong>${escapeHtml(c.id)} · ${escapeHtml(c.customer)}</strong> <span class="meta">(${escapeHtml(c.source || 'Desk')} · ${escapeHtml(c.type)})</span></div>
+            <div><strong>${escapeHtml(c.id)} · ${escapeHtml(c.customer)}</strong> <span class="meta">(${escapeHtml(c.vertical || 'Retail')} · ${escapeHtml(c.type)})</span></div>
             <div class="badges"><span class="${pCls}">${c.priority}</span><span class="badge ${sla.breached?'sla-bad':'sla-ok'}">${sla.label}</span><span class="badge">${c.status}</span></div>
           </div>
           <div class="meta">Ref: <strong>${escapeHtml(c.ref)}</strong> · INR <strong>${Number(c.amount).toLocaleString('en-IN')}</strong> · ${escapeHtml(c.timeline[0]?.text || '')}</div>
           <div class="row-actions" style="margin-top:4px;"><button class="primary" onclick="openDrawer('${c.id}')">Open Thread / Resolve</button></div>
         </article>`;
-      }).join('') : `<div class="meta">No cases yet. Log a call/WhatsApp query or click "Load Cosmetic Demo Cases".</div>`;
+      }).join('') : `<div class="meta">No active cases in this view. Log a call or WhatsApp query above to start.</div>`;
 
       document.getElementById('handoverList').innerHTML = state.handovers.length ? state.handovers.map(h =>
         `<div class="audit-item"><strong>${escapeHtml(h.shift)} · ${escapeHtml(h.lead)}</strong> · Open: ${h.openCount} · Breaches: ${h.breached} · INR ${h.atRisk}<br/>${escapeHtml(h.notes || '-')} <span class="meta">(${h.at})</span></div>`
